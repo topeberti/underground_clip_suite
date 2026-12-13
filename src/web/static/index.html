@@ -13,6 +13,7 @@
     <button data-tab="dashboard" class="active">Dashboard</button>
     <button data-tab="library">Library</button>
     <button data-tab="lyrics">Lyric Sync</button>
+    <button data-tab="inspector">Lyric Inspector</button>
     <button data-tab="build">Build</button>
     <button data-tab="pinterest">Pinterest</button>
     <button data-tab="upload">Upload</button>
@@ -112,6 +113,25 @@
         <button id="ly-use-build" class="secondary" hidden>Use in Build →</button>
         <button id="ly-redo" class="secondary">Redo taps</button>
       </div>
+    </div>
+  </section>
+
+  <!-- LYRIC INSPECTOR -->
+  <section id="tab-inspector" class="tab">
+    <h2>Lyric inspector</h2>
+    <div class="card">
+      <label>Lyrics (.srt)
+        <span class="pathfield"><input id="in-srt" placeholder="D:\track.srt"><button class="secondary" data-pick="file" data-ext=".srt" data-target="in-srt">Browse</button></span>
+      </label>
+      <div class="row">
+        <button id="in-load">Load</button>
+        <span id="in-count" class="muted"></span>
+      </div>
+    </div>
+    <div id="in-result" class="card" hidden>
+      <label class="check"><input type="checkbox" id="in-times"> Show timestamps</label>
+      <textarea id="in-text" rows="18" readonly style="width:100%;font-family:monospace"></textarea>
+      <div class="row"><button id="in-copy">Copy</button></div>
     </div>
   </section>
 

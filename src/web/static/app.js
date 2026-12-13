@@ -129,6 +129,32 @@ $("pk-path").onkeydown = (e) => e.key === "Enter" && pickerLoad($("pk-path").val
 $("pk-cancel").onclick = () => $("picker").close();
 $("pk-choose").onclick = () => { $(picker.target).value = picker.cur; $(picker.target).dispatchEvent(new Event("change")); $("picker").close(); };
 
+// ---------------------------------------------------------------- lyric inspector
+let inspected = null;
+
+function renderInspector() {
+  if (!inspected) return;
+  const times = $("in-times").checked;
+  $("in-text").value = times
+    ? inspected.entries.map((e) => `[${fmtMs(e.start_ms)} --> ${fmtMs(e.end_ms)}] ${e.text.replace(/\n/g, " / ")}`).join("\n")
+    : inspected.text;
+}
+
+async function inspectLyrics() {
+  inspected = await api(`/api/lyrics/read?${new URLSearchParams({ path: $("in-srt").value.trim() })}`);
+  $("in-count").textContent = `${inspected.count} line(s)`;
+  $("in-result").hidden = false;
+  renderInspector();
+}
+
+$("in-load").onclick = (e) => guarded(e.target, inspectLyrics);
+$("in-srt").addEventListener("change", () => guarded(null, inspectLyrics));
+$("in-times").onchange = renderInspector;
+$("in-copy").onclick = () => guarded(null, async () => {
+  await navigator.clipboard.writeText($("in-text").value);
+  toast("Lyrics copied.");
+});
+
 // ---------------------------------------------------------------- dashboard
 async function loadStats() {
   const s = await api("/api/stats").catch((e) => toast(e.message, true));

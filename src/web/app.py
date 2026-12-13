@@ -448,6 +448,22 @@ def lyrics_save(body: SaveSrtBody):
     return {"path": str(out), "count": len(entries)}
 
 
+@app.get("/api/lyrics/read")
+def lyrics_read(path: str):
+    from src.lyrics.srt_parser import parse_srt
+    p = _existing(path, "Lyrics file", exts={".srt"})
+    try:
+        entries = parse_srt(p)
+    except Exception as exc:
+        _bad(f"Could not parse {p.name}: {exc}")
+    return {
+        "path": str(p),
+        "count": len(entries),
+        "text": "\n".join(e["text"] for e in entries),
+        "entries": entries,
+    }
+
+
 @app.get("/api/download")
 def download(path: str):
     p = Path(path).resolve()
