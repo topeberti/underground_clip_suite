@@ -47,6 +47,7 @@ def run_build(
     edit_type: str = "anime",
     pinterest_dir: Path | None = None,
     beats_per_image: float | None = 1,
+    horizontal: bool = False,
 ) -> BuildResult:
     """Build `count` timelines and the Resolve script that assembles and renders them.
 
@@ -54,6 +55,7 @@ def run_build(
     edit_type "pinterest": per segment, a random image category from pinterest_dir shown as
     a fast sequence of stills at native size, changing every `beats_per_image` beats of the
     song (one of image_selector.BEATS_PER_IMAGE), or every ≤ 0.5 s when None.
+    horizontal: render 1920x1080 instead of the vertical 1080x1920.
     Raises RuntimeError/Exception on failure."""
     if edit_type not in EDIT_TYPES:
         raise RuntimeError(f"Unknown edit type '{edit_type}'. Use one of: {', '.join(EDIT_TYPES)}.")
@@ -64,6 +66,7 @@ def run_build(
         )
     pinterest_dir = pinterest_dir or image_selector.DEFAULT_MEDIA_DIR
     render_dir = song.parent / "videos"
+    frame = resolve_script.HORIZONTAL_SIZE if horizontal else (resolve_script.OUT_W, resolve_script.OUT_H)
     console.print(f"[bold]Building {count} {edit_type} timeline(s):[/bold] {name}")
     console.print(f"  Song:       {song}")
     console.print(f"  Lyrics:     {lyrics}")
@@ -128,7 +131,7 @@ def run_build(
         console.print(f"[dim]Preparing {len(paths)} image clip(s)…[/dim]")
         longest = max(c["duration_sec"] for b in builds for c in b["clips"])
         clip_of = image_selector.still_clips(
-            paths, pinterest_dir, fps, (resolve_script.OUT_W, resolve_script.OUT_H), min_sec=longest,
+            paths, pinterest_dir, fps, frame, min_sec=longest,
         )
         for b in builds:
             b["clips"] = [{**c, "path": clip_of[c["path"]]} for c in b["clips"]]
@@ -138,11 +141,14 @@ def run_build(
         zooms = {path: resolve_script.measure_zoom(path) for path in paths}
 
     render_dir.mkdir(parents=True, exist_ok=True)
-    srt_path = resolve_script.write_wrapped_srt(srt_blocks, output_dir / f"{name}_subtitles.srt")
+    srt_path = resolve_script.write_wrapped_srt(
+        srt_blocks, output_dir / f"{name}_subtitles.srt",
+        resolve_script.MAX_LINE_CHARS_HORIZONTAL if horizontal else resolve_script.MAX_LINE_CHARS,
+    )
     script_path = resolve_script.scripts_dir() / f"{resolve_script.SCRIPT_NAME}.lua"
     resolve_script.write_lua(
         builds, song, srt_path, render_dir, zooms, script_path,
-        scaling="centerCrop" if images else "scaleToCrop",
+        scaling="centerCrop" if images else "scaleToCrop", frame=frame,
     )
     console.print(f"  Resolve script: [cyan]{script_path}[/cyan]")
 

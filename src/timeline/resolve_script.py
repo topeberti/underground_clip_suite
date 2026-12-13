@@ -31,7 +31,9 @@ SCRIPT_NAME = "videogen_build"
 TEMPLATE_NAME = "videogen_template"
 RENDER_PRESET = "videogen_tiktok"
 OUT_W, OUT_H = 1080, 1920
+HORIZONTAL_SIZE = (1920, 1080)
 MAX_LINE_CHARS = 20   # longer lyric lines are split in two so they fit a vertical frame
+MAX_LINE_CHARS_HORIZONTAL = 40
 ZOOM_MARGIN = 1.02    # hides the soft edge left where a letterbox bar was cropped
 BAR_LEVEL = 24        # rows darker than this in every sample count as letterbox
 MIN_BAR_FRAC = 0.02   # thinner dark bands are picture, not bars
@@ -67,10 +69,10 @@ def _srt_time(ms: int) -> str:
     return f"{h:02}:{m:02}:{s:02},{ms:03}"
 
 
-def write_wrapped_srt(blocks: list[dict], out_path: Path) -> Path:
+def write_wrapped_srt(blocks: list[dict], out_path: Path, max_chars: int = MAX_LINE_CHARS) -> Path:
     """Write the parsed lyric blocks back out as SRT with long lines wrapped."""
     out = [
-        f"{i}\n{_srt_time(b['start_ms'])} --> {_srt_time(b['end_ms'])}\n{wrap_line(b['text'])}"
+        f"{i}\n{_srt_time(b['start_ms'])} --> {_srt_time(b['end_ms'])}\n{wrap_line(b['text'], max_chars)}"
         for i, b in enumerate(blocks, 1)
     ]
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -133,9 +135,11 @@ def write_lua(
     zooms: dict[str, float],
     script_path: Path,
     scaling: str = "scaleToCrop",
+    frame: tuple[int, int] = (OUT_W, OUT_H),
 ) -> Path:
     """Write the Resolve script. scaling: Resolve's timelineInputResMismatchBehavior,
     "scaleToCrop" (fill the frame) or "centerCrop" (native size, never resized).
+    frame: output (width, height) — vertical by default.
 
     builds: [{"name": str, "clips": [{"path", "timeline_start_sec", "clip_start_sec", "duration_sec"}]}]
     """
@@ -159,7 +163,7 @@ def write_lua(
         f"local RENDER_DIR = {_lua_str(str(render_dir))}",
         f"local TEMPLATE = {_lua_str(TEMPLATE_NAME)}",
         f"local RENDER_PRESET = {_lua_str(RENDER_PRESET)}",
-        f"local OUT_W, OUT_H = {OUT_W}, {OUT_H}",
+        f"local OUT_W, OUT_H = {frame[0]}, {frame[1]}",
         f"local SCALING = {_lua_str(scaling)}",
         *lines,
     ])

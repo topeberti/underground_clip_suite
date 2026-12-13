@@ -429,6 +429,7 @@ $("btn-build").onclick = (e) => guarded(e.target, async () => {
     edit_type: $("b-type").value,
     pinterest_dir: $("b-pin").value.trim() || null,
     beats_per_image: parseFloat($("b-beats").value) || null,
+    horizontal: $("b-horizontal").checked,
   }, $("build-job"));
   if (job.status !== "done") return;
   $("build-files").replaceChildren(...job.result.files.map((f) => {

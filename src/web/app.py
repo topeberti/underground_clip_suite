@@ -217,6 +217,7 @@ class BuildBody(BaseModel):
     edit_type: str = "anime"
     pinterest_dir: str | None = None
     beats_per_image: float | None = 1   # None/0: fixed 0.5 s per image
+    horizontal: bool = False   # 1920x1080 instead of vertical 1080x1920
 
 
 @app.post("/api/jobs/build")
@@ -251,7 +252,7 @@ def job_build(body: BuildBody):
             song, lyrics, body.vibe or None, body.fps, name, body.count,
             out_dir, body.same_anime, DB_PATH, console,
             edit_type=body.edit_type, pinterest_dir=pinterest_dir,
-            beats_per_image=body.beats_per_image or None,
+            beats_per_image=body.beats_per_image or None, horizontal=body.horizontal,
         )
         return {
             "files": [str(p) for p in result.fcpxml_paths],

@@ -177,6 +177,7 @@ def build(
     edit_type: str = typer.Option("anime", help="'anime' (video clips) or 'pinterest' (image sequences per lyric block)"),
     pinterest_dir: Path = typer.Option(None, help="Image folder for --edit-type pinterest (one sub-folder per category)"),
     beats_per_image: float = typer.Option(1.0, help="Pinterest: song beats per image (0.125, 0.25, 0.5, 1, 2, 4), or 0 for a fixed 0.5 s"),
+    horizontal: bool = typer.Option(False, help="Horizontal 1920x1080 video instead of vertical 1080x1920"),
 ):
     """Build one or more DaVinci Resolve project scaffolds."""
     if not song.exists():
@@ -202,6 +203,7 @@ def build(
         result = run_build(
             song, lyrics, vibe, fps, name, count, resolved_output_dir, same_anime, DB_PATH, console,
             edit_type=edit_type, pinterest_dir=pinterest_dir, beats_per_image=beats_per_image or None,
+            horizontal=horizontal,
         )
     except RuntimeError as exc:
         console.print(f"[red]{exc}[/red]")
